@@ -1,3 +1,5 @@
 export * from "./user.enum"
 export * from "./security.enum"
 export * from "./email.enum"
+export * from "./multer.enum"
+

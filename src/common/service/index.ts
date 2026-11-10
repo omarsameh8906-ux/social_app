@@ -1,1 +1,3 @@
-export {default as cacheService} from "./cache.service"
+export *  from "./cache.service"
+export * from "./token.service"
+export * from "./cloud.service"

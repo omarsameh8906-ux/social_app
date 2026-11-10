@@ -1,19 +1,40 @@
+  import dns from 'node:dns';
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+  dns.setDefaultResultOrder('ipv4first');
+
 import express from "express"
 import { globalErrorHandling } from "./middleware";
 import { authenticationController } from "./modules/authentication";
-import { PORT } from "./config";
-import { bootsrabDB } from "./DB/connection.db";
+import { bootsrabDB } from './DB/connection.db';
+import { ORIGINS, PORT } from './config';
+import { userController } from './modules';
+import cors from "cors"
 const app:express.Application = express()
-app.use(express.json());
 
- bootsrabDB(app,PORT)
+
+var corsOptions = {
+  origin: function (origin:string , callback:Function){
+    if(!ORIGINS.includes(origin)){
+      callback(new Error("Unauthorized origin" , {cause:{status:401}}) , ORIGINS)
+    }else {
+      callback(null , ORIGINS)
+    }
+  }
+}
+
+
+app.use(cors() , express.json());
+app.use("/assets" ,express.static("./assets"))
+ bootsrabDB(app,PORT) 
+
+
 app.all("/" ,async (req:express.Request,res:express.Response,next:express.NextFunction):Promise<express.Response>=>{
    return res.status(200).json({message:"Done"})
 })
 
 app.use("/auth", authenticationController);
+app.use("/user" , userController)
 app.use(globalErrorHandling)
 
-app.listen(PORT , ()=>{
-    console.log(`server is running on port ${PORT}`);
-})
+
+

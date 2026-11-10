@@ -1,4 +1,4 @@
-import { createClient, RedisClient, RedisClientType } from "redis"
+import { createClient,  RedisClientType } from "redis"
 import { REDIS_URI } from "../../config";
 
 
@@ -9,6 +9,7 @@ export class CacheService {
 
     private readonly client:RedisClientType
     constructor(){
+
         this.client = createClient({url: REDIS_URI})
         this.connectRedis()
     }
@@ -19,7 +20,7 @@ async  connectRedis() {
         console.log("Redis Connection Stablish Successfully");
         
     } catch (error) {
-        console.log("fail to stablish Redis connection");
+        console.log("fail to stablish Redis connection",error);
         
     }
 }
@@ -47,13 +48,13 @@ async  connectRedis() {
         }
         return await this.set({key, value, ttl })
     }
-    async del({ key } : {key:string})  {
-        if (!key || (Array.isArray(key) && key.length === 0)) {
-            return 0;
-        }
-    
-        return await this.client.del(key);
-    };
+    async del({ key }: { key: string | string[] }) {
+    if (!key || (Array.isArray(key) && key.length === 0)) {
+        return 0;
+    }
+
+    return await this.client.del(key);
+}
     async keys({ prefix } : {prefix: string}){
         
         return await this.client.keys(`${prefix}`)
@@ -66,7 +67,7 @@ async  connectRedis() {
         
         return await this.client.expire(key,ttl)
     }
-    async incrementBy({ key , value = 1 } : {key:string , value:number}) {
+    async incrementBy({ key , value = 1 } : {key:string , value?:number}) {
         
         return await this.client.incrBy(key,value)
     }

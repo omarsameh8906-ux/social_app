@@ -1,22 +1,24 @@
-import { GenderEnum, ProviderEnum, RoleEnum } from "../enum";
+import { AccountStatusEnum, GenderEnum, ProviderEnum, RoleEnum } from "../enum";
 
 
 
 export interface IUser {
+        status:AccountStatusEnum;
+        changeStatusAt?:Date;
         firstName:string;
         lastName:string;
         username?:string;
         email:string;
         password:string;
         phone?:string;
-        DOB?:string;
-        confirmEmail?:string;
+        DOB?:Date;
+        confirmEmail?:Date;
         image?:string;
         coverImage?:string[];
         gender:GenderEnum;
         role:RoleEnum;
         provider:ProviderEnum;
-        changeCredentialsTime?: string;
-        createdAt?:string;
-        updatedAt?:string;
+        changeCredentialsTime?: Date;
+        createdAt?:Date;
+        updatedAt?:Date;
 }

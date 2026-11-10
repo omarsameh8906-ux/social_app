@@ -11,10 +11,20 @@ export abstract class DB_Repository<TRawDocType> {
     async create({data , options}:{data:AnyKeys<TRawDocType> | AnyKeys<TRawDocType>[] , options?:CreateOptions | undefined} ):Promise<HydratedDocument<TRawDocType>[] | HydratedDocument<TRawDocType> >{
         return await this.model.create(data as any , options)
     } 
-    async createOne({data , options}:{data:AnyKeys<TRawDocType> , options:CreateOptions} ):Promise<HydratedDocument<TRawDocType> >{
-        const [doc] = await this.create({data:[data]  , options}) || []
-        return doc as HydratedDocument<TRawDocType>
-    } 
+    async createOne({
+    data,
+    options
+}: {
+    data: AnyKeys<TRawDocType>;
+    options?: CreateOptions;
+}): Promise<HydratedDocument<TRawDocType>> {
+    const [doc] = await this.create({
+        data: [data],
+        options: options ?? {}
+    });
+
+    return doc as HydratedDocument<TRawDocType>;
+}
 
 // find 
 async find(
@@ -385,7 +395,9 @@ async paginate ({
 }
 
 
-
+async insertMany ({data}:{data:AnyKeys<TRawDocType>[]}){
+    return await this.model.insertMany(data)
+}
 
 
 

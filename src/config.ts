@@ -17,12 +17,12 @@ export const ENC_KEY:string = process.env.ENC_KEY as string
 
 export const ACCESS_USER_TOKEN_SIGNATURE:string = process.env.ACCESS_USER_TOKEN_SIGNATURE as string
 export const ACCESS_ADMIN_TOKEN_SIGNATURE:string = process.env.ACCESS_ADMIN_TOKEN_SIGNATURE as string
-export const ACCESS_TOKEN_EXPIRES_IN:number = parseInt(process.env.ACCESS_TOKEN_EXPIRES_IN?? "1800") 
+export const ACCESS_TOKEN_EXPIRES_IN:number = parseInt(process.env.ACCESS_TOKEN_EXPIRES_IN?? "1800") as number
 
 
 export const REFRESH_USER_TOKEN_SIGNATURE:string = process.env.REFRESH_USER_TOKEN_SIGNATURE as string
 export const REFRESH_ADMIN_TOKEN_SIGNATURE:string = process.env.REFRESH_ADMIN_TOKEN_SIGNATURE as string
-export const REFRESH_TOKEN_EXPIRES_IN:number = parseInt(process.env.REFRESH_TOKEN_EXPIRES_IN?? "31536000")
+export const REFRESH_TOKEN_EXPIRES_IN:number = parseInt(process.env.REFRESH_TOKEN_EXPIRES_IN?? "31536000") as number
 
 export const WEB_CLIENT_IDS:string[] = process.env.WEB_CLIENT_IDS?.split(",") || []  
 export const ORIGINS:string[] = process.env.ORIGINS?.split(",") || []  
@@ -35,3 +35,7 @@ export const APP_EMAIL:string = process.env.APP_EMAIL as string
 export const APP_PASSWORD:string = process.env.APP_PASSWORD as string
 export const APPLICATION_NAME:string = process.env.APPLICATION_NAME as string
 
+export const AWS_BUCKET_NAME:string = process.env.AWS_BUCKET_NAME as string
+export const AWS_REGION:string = process.env.AWS_REGION as string
+export const AWS_ACCESS_KEY_ID:string = process.env.AWS_ACCESS_KEY_ID as string
+export const AWS_ACCESS_SECRET_KEY:string = process.env.AWS_ACCESS_SECRET_KEY as string

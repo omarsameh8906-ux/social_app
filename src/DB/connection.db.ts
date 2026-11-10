@@ -11,6 +11,7 @@ export const bootsrabDB = async (app:Application,port:number)=>{
     app.listen(port, () => console.log(`Example app listening on port ${port}!`))
    } catch (error) {
     console.log(`Fail to connect on DB`);
+        console.log(error);
         
    }
 }
