@@ -7,7 +7,9 @@ import { generalValidationFields } from "../../common/utlis";
 export const loginSchema = (language:languageEnum)=>{
     return z.strictObject({
     email:generalValidationFields.email(language),
-    password:generalValidationFields.password(language)
+    password:generalValidationFields.password(language),
+    FCM: z.string().trim().min(1).optional()
+
 
 })
 }

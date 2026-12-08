@@ -15,6 +15,8 @@ export const validation = (schema: validationSchemaType) => {
             body: req.body,
             query: req.query,
             params: req.params,
+            files: req.files,
+            file: req.file
         })
         if (!validationResult.success) {
             throw new BadRequestException("Validation Error", validationResult.error.issues)

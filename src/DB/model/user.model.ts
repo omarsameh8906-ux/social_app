@@ -44,6 +44,7 @@ const userSchema = new mongoose.Schema<IUser>({
         enum: ProviderEnum,
         default: ProviderEnum.SYSTEM
     },
+    friends: [{ type: mongoose.Types.ObjectId, ref: 'User' }],
     phone: String,
     DOB: Date,
     confirmEmail: Date,
@@ -79,31 +80,47 @@ userSchema.virtual("username").set(function (value) {
 //     }
 // })
 
-userSchema.pre(["findOne" , "updateMany" , "findOneAndUpdate"] , function(){
+userSchema.pre(["findOne", "updateMany", "findOneAndUpdate"], function () {
     const query = this.getFilter();
-    const update = this.getUpdate() as HUser;
-    if(update.status == AccountStatusEnum.ACTIVE){
-        this.setQuery({...query , status:{$eq:AccountStatusEnum.ARCHIVE}})
-    }else if(update.status == AccountStatusEnum.ARCHIVE){
-        this.setQuery({...query , status:{$ne:AccountStatusEnum.ARCHIVE}})
+    const update = this.getUpdate() as Record<string, any> | undefined;
+
+    const status = update?.status ?? 
+        (update?.$set as Record<string, any> | undefined)?.status;
+
+    if (status === AccountStatusEnum.ACTIVE) {
+        this.setQuery({
+            ...query,
+            status: { $eq: AccountStatusEnum.ARCHIVE }
+        });
+    } else if (status === AccountStatusEnum.ARCHIVE) {
+        this.setQuery({
+            ...query,
+            status: { $ne: AccountStatusEnum.ARCHIVE }
+        });
     }
-    if(!update.status && query.paranoid != false){
-        this.setQuery({...query, status:{$ne:AccountStatusEnum.ARCHIVE}})
+
+    if (status === undefined && query.paranoid !== false) {
+        this.setQuery({
+            ...query,
+            status: { $ne: AccountStatusEnum.ARCHIVE }
+        });
     }
+
     this.setUpdate({
-        ...this.getUpdate(),
-        ...(update.status ? {changeStatusAt:new Date()}:{})
-    })
-})
-userSchema.pre(["deleteOne" , "deleteMany" , "findOneAndDelete"] , function(){
-  const query = this.getFilter();
-    if(!query.force){
-        this.setQuery({...query, status:{$eq:AccountStatusEnum.ARCHIVE}})
+        ...update,
+        ...(status !== undefined ? { changeStatusAt: new Date() } : {})
+    });
+});
+userSchema.pre(["deleteOne", "deleteMany", "findOneAndDelete"], function () {
+    const query = this.getFilter();
+    if (!query.force) {
+        this.setQuery({ ...query, status: { $eq: AccountStatusEnum.ARCHIVE } })
     }
-    
+
 })
-userSchema.pre("insertMany" , function(docs:HUser[]){
-    
+userSchema.pre("insertMany", function (docs: HUser[]) {
+
 })
 export const userModel = mongoose.models.User || mongoose.model<IUser>("User", userSchema)
 export type HUser = HydratedDocument<IUser>
+

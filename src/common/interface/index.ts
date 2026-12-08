@@ -1,3 +1,5 @@
 export * from "./response.interface"
 export * from "./user.interface"
 export * from "./paginate.interface"
+export * from "./friend.request.interface"
+export * from "./post.interface"

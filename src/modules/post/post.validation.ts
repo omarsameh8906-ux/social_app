@@ -1,0 +1,90 @@
+import {z}from "zod";
+import { languageEnum } from "../../common/enum";
+import { generalValidationFields } from "../../common/utlis";
+import { PrivacyPostEnum } from "../../common/enum/post.enum";
+
+
+export const createPost = (lang: languageEnum) => {
+    return z.object({
+        body: z.strictObject({
+
+            mentions: z.array(generalValidationFields.id(lang)).min(1).max(5).optional(),
+            allowShare: z.stringbool({truthy:['true'] , falsy: ['false']}).default(true),
+            content: z.string().min(5).max(50000).optional(),
+            privacy: z.coerce.number().pipe(z.union([
+                z.literal(PrivacyPostEnum.FRIENDS) ,
+                z.literal(PrivacyPostEnum.PUBLIC) ,
+                z.literal(PrivacyPostEnum.ONLY_ME)])).default(PrivacyPostEnum.PUBLIC)
+}),
+    files: z.array(generalValidationFields.file(lang).optional()).optional()      
+    }).superRefine((data , ctx)=>{
+        if(!data.body.content && !data.files?.length){
+            ctx.addIssue({
+                code:"custom",
+                path:["content"],
+                message: "content is required"
+            })
+        }
+
+        if(data.body.mentions?.length){
+            data.body.mentions = [...new Set(data.body.mentions)]
+        }
+        // if(!Object.values(PrivacyPostEnum).includes(data.body.privacy)){
+        //     ctx.addIssue({
+        //         code:"custom",
+        //         path: ["privacy"],
+        //         message: "Invalid privacy value"
+        //     })
+        // }
+    })
+};
+
+export const updatePost = (lang: languageEnum) => {
+    return z.object({
+        params: z.strictObject({
+            postId:generalValidationFields.id(lang)
+        }),
+        body: z.strictObject({
+            removeAttachments: z.array(z.string()).min(1).optional(),
+            removeMentions: z.array(generalValidationFields.id(lang)).min(1).optional(),
+            mentions: z.array(generalValidationFields.id(lang)).min(1).max(5).optional(),
+            allowShare: z.stringbool({truthy:['true'] , falsy: ['false']}).optional(),
+            content: z.string().min(5).max(50000).optional(),
+            privacy: z.coerce.number().pipe(z.union([
+                z.literal(PrivacyPostEnum.FRIENDS) ,
+                z.literal(PrivacyPostEnum.PUBLIC) ,
+                z.literal(PrivacyPostEnum.ONLY_ME)])).optional()
+}),
+    files: z.array(generalValidationFields.file(lang).optional()).optional()      
+    }).superRefine((data , ctx)=>{
+        
+
+        if(data.body.mentions?.length){
+            data.body.mentions = [...new Set(data.body.mentions)]
+        }
+        if(data.body.removeMentions?.length){
+            data.body.removeMentions = [...new Set(data.body.removeMentions)]
+        }
+        if(data.body.removeAttachments?.length){
+            data.body.removeAttachments = [...new Set(data.body.removeAttachments)]
+        }
+     
+    })
+};
+
+export const sendFriendRequest = (lang: languageEnum) => {
+    return z.object({
+        body: z.strictObject({
+            receivedId: generalValidationFields.id(lang),
+            note: z.string().optional()
+        }),
+    });
+};
+export const acceptFriendRequest = (lang: languageEnum) => {
+    return z.object({
+        params: z.strictObject({
+            friendRequestId: generalValidationFields.id(lang),
+        }),
+    });
+};
+

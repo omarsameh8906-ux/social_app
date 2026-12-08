@@ -2,14 +2,13 @@ import { fileTypeFromBuffer } from "file-type"
 import multer from "multer"
 import { randomUUID } from "node:crypto"
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises"
-import { resolve } from "node:path"
 import { BadRequestException } from "../../exception"
 import { Request } from "express"
 import { StorageApproachEnum } from "../../enum"
 import { tmpdir } from "node:os"
 
 export const fileValidation = {
-    image: ["image/jpg", "image/jpeg", "image/png"],
+    image: ["image/jpg", "image/jpeg", "image/png" , "image/gif"],
     files: ["application/json", "application/pds"]
 }
 
@@ -49,12 +48,12 @@ if(file.path){
 }
 
 export const processArray = async ({ customPath = "general", validation, files }: { customPath?: string, validation: string[], files: Express.Multer.File[] }) => {
-    const asets = []
+    const assets = []
     for (const file of files) {
         const path = await processFile({ customPath, validation, file })
-        asets.push(path)
+        assets.push(path)
     }
-    return asets
+    return assets
 }
 
 

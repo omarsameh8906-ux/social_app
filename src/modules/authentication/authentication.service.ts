@@ -11,16 +11,19 @@ import CacheService from "../../common/service/cache.service";
 import { OAuth2Client, TokenPayload } from "google-auth-library";
 import { WEB_CLIENT_IDS } from "../../config";
 import { IUser } from "../../common/interface";
+import { notificationService, NotificationService } from "../../common/service";
 
 class AuthenticationService {
 
     private userRepository: UserRepository
+    private notificationService : NotificationService
     private cacheService = CacheService
     private tokenService = tokenService
     private client: OAuth2Client
     constructor(){
        this.userRepository = new UserRepository()
        this.client = new OAuth2Client()
+       this.notificationService = notificationService
     }
 
     async verifyGoogleAccount(idToken:string):Promise<TokenPayload> {
@@ -143,18 +146,24 @@ return
 
 }
 
-async login({email,password}:loginDto,issuer:string):Promise<ILoginResponse>{
+async login({email,password, FCM}:loginDto,issuer:string):Promise<ILoginResponse>{
     const account = await this.userRepository.findOne({
         filter:{email,provider:ProviderEnum.SYSTEM , confirmEmail:{$exists:true}},
     })
 
 
     if (!account) {
-    throw new NotFoundRequestException()
+    throw new NotFoundRequestException("Invalid login data")
     }
     
     const match = await compare(password,account.password)
     if(!match) throw new NotFoundRequestException("Not Exist")
+
+        if(FCM){
+            const tokens = await this.notificationService.getFCMs({userId:account._id})
+            await this.notificationService.sendNotifications({tokens , title:"NEW LOGIN" , body:"NEW LOGIN SESSION"})
+            await this.notificationService.addFCM({userId:account._id , FCMToken:FCM})
+        }
 
 return await this.tokenService.createLoginCredentials({user:account,issuer})
 }

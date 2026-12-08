@@ -30,14 +30,14 @@ export const generalValidationFields = {
     phone: (language: languageEnum) => z.e164(),
     otp: (language: languageEnum) => z.string().regex(/^\d{6}$/, { message: language == languageEnum.AR ? "رمز التحقق يجب أن يكون 6 أرقام" : "OTP must be 6 digits" }),
     id: (language: languageEnum) => z.string().refine((data) => { return mongoose.Types.ObjectId.isValid(data) }, { message: "Invalid Format" }),
-    file: (language: languageEnum) => z.strictObject({
+    file: (language: languageEnum) => z.object({
         fieldname: z.string(),
         originalname: z.string(),
         encoding: z.string(),
         mimetype: z.string(),
         buffer: z.instanceof(Buffer),
         size: z.number(),
-        path: z.string()
+        path: z.string().optional()
     }),
     matchFields
 }
